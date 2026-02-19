@@ -1,0 +1,32 @@
+﻿@{
+    ViewData["Title"] = "Acesso Negado";
+    Layout = "_Layout";
+}
+
+<div class="d-flex justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="card shadow-sm p-4 text-center" style="max-width: 420px;">
+
+        <div class="mb-3">
+            <span style="font-size: 48px;">⛔</span>
+        </div>
+
+        <h3 class="mb-3 text-danger">Acesso Negado</h3>
+
+        <p class="text-muted mb-4">
+            Você não possui permissão para acessar esta área do sistema.
+        </p>
+
+        <div class="d-grid gap-2">
+            <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">
+                🔙 Voltar para o Dashboard
+            </a>
+
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">
+                    🚪 Sair do sistema
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,269 @@
+﻿@model IEnumerable<PedidosOnline02.Models.Pedido>
+
+@{
+    ViewData["Title"] = "Pedidos";
+
+    // Inicializa variáveis de filtro para evitar null
+    var clientes = ViewBag.Clientes as List<PedidosOnline02.Models.Cliente> ?? new List<PedidosOnline02.Models.Cliente>();
+    var formasPagamento = ViewBag.FormasPagamento as List<string> ?? new List<string>();
+    int? clienteId = ViewBag.ClienteId as int?;
+    string formaPagamento = ViewBag.FormaPagamento as string;
+    DateTime? dataInicio = ViewBag.DataInicio as DateTime?;
+    DateTime? dataFim = ViewBag.DataFim as DateTime?;
+    bool hoje = ViewBag.Hoje ?? false;
+}
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Sucesso"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<h2>Pedidos</h2>
+
+<form method="get" class="card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+
+        <div class="col-md-3">
+            <label class="form-label">Cliente</label>
+            <select name="clienteId" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var c in clientes)
+                {
+                    if (clienteId.HasValue && clienteId.Value == c.Id)
+                    {
+                        <option value="@c.Id" selected>@c.Nome</option>
+                    }
+                    else
+                    {
+                        <option value="@c.Id">@c.Nome</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Forma de Pagamento</label>
+            <select name="formaPagamento" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var f in formasPagamento)
+                {
+                    if (!string.IsNullOrEmpty(formaPagamento) && formaPagamento == f)
+                    {
+                        <option value="@f" selected>@f</option>
+                    }
+                    else
+                    {
+                        <option value="@f">@f</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Data Início</label>
+            <input type="date" name="dataInicio" value="@(dataInicio?.ToString("yyyy-MM-dd") ?? "")" class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Data Fim</label>
+            <input type="date" name="dataFim" value="@(dataFim?.ToString("yyyy-MM-dd") ?? "")" class="form-control" />
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+            🔍 Filtrar
+        </button>
+            <a href="@Url.Action("Index", new { hoje = true })" class="btn btn-warning">Hoje</a>
+            <a asp-action="Create" class="btn btn-success">➕ Novo Pedido</a>
+        </div>
+
+    </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="fw-bold text-primary">
+        Total da página: R$ @ViewBag.TotalPagina.ToString("N2")
+    </span>
+
+    <div class="d-flex gap-3 align-items-center">
+        <a asp-action="ExportarCsv"
+           asp-route-clienteId="@clienteId"
+           asp-route-formaPagamento="@formaPagamento"
+           asp-route-dataInicio="@(dataInicio?.ToString("yyyy-MM-dd"))"
+           asp-route-dataFim="@(dataFim?.ToString("yyyy-MM-dd"))"
+           class="btn btn-outline-success">
+            ⬇ Exportar CSV
+        </a>
+
+        <a class="btn btn-outline-dark"
+           target="_blank"
+           href="@Url.Action("Relatorio", "Pedidos", new {
+                clienteId = clienteId,
+                formaPagamento = formaPagamento,
+                dataInicio = dataInicio?.ToString("yyyy-MM-dd"),
+                dataFim = dataFim?.ToString("yyyy-MM-dd")
+           })">
+            🖨️ Imprimir Relatório
+        </a>
+
+        <button class="btn btn-outline-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalRelatorio">
+            🖨️ Imprimir Resumo
+        </button>
+    </div>
+</div>
+
+<div class="mb-2 text-muted">
+    <strong>@Model.Count()</strong> pedidos cadastrados.
+</div>
+
+
+<!-- Modal de Relatório Resumido -->
+<div class="modal fade" id="modalRelatorio" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="Pedidos"
+                  asp-action="RelatorioResumido"
+                  method="get"
+                  target="_blank">
+                <div class="modal-header">
+                    <h5 class="modal-title">Relatório Resumido de Pedidos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label>Cliente</label>
+                        <select name="clienteId" class="form-select">
+                            <option value="">Todos</option>
+                            @foreach (var c in clientes)
+                            {
+                                <option value="@c.Id">@c.Nome</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Pagamento</label>
+                        <select name="formaPagamento" class="form-select">
+                    <option value="">Todas</option>
+                    @foreach (var f in formasPagamento)
+                    {
+                        if (!string.IsNullOrEmpty(formaPagamento) && formaPagamento == f)
+                        {
+                            <option value="@f" selected>@f</option>
+                        }
+                        else
+                        {
+                            <option value="@f">@f</option>
+                        }
+                    }
+                </select>
+            </div>
+
+                    <div class="mb-3">
+                        <label>Data inicial</label>
+                        <input type="date" name="dataInicio" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Data final</label>
+                        <input type="date" name="dataFim" class="form-control" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Gerar Relatório</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>
+                <a asp-route-sort="data"
+                   asp-route-dir="@(ViewBag.Sort == "data" && ViewBag.Dir == "asc" ? "desc" : "asc")"
+                   class="text-white text-decoration-none">Data</a>
+            </th>
+            <th>
+                <a asp-route-sort="cliente"
+                   asp-route-dir="@(ViewBag.Sort == "cliente" && ViewBag.Dir == "asc" ? "desc" : "asc")"
+                   class="text-white text-decoration-none">Cliente</a>
+            </th>
+            <th>
+                <a asp-route-sort="itens"
+                   asp-route-dir="@(ViewBag.Sort == "itens" && ViewBag.Dir == "asc" ? "desc" : "asc")"
+                   class="text-white text-decoration-none">Produtos</a>
+            </th>
+            <th>
+                <a asp-route-sort="formapagamento"
+                   asp-route-dir="@(ViewBag.Sort == "FormaPagamento" && ViewBag.Dir == "asc" ? "desc" : "asc")"
+                   class="text-white text-decoration-none">Pagamento</a>
+            </th>
+            <th>
+                <a asp-route-sort="total"
+                   asp-route-dir="@(ViewBag.Sort == "total" && ViewBag.Dir == "asc" ? "desc" : "asc")"
+                   class="text-white text-decoration-none">Total</a>
+            </th>
+            <th class="text-center">Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="6" class="text-center text-muted">Nenhum pedido encontrado</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Data.ToString("dd/MM/yyyy")</td>
+                    <td>@p.Cliente?.Nome</td>
+                    <td>@string.Join(", ", p.Itens.Select(i => $"{i.Produto.Nome} (x{i.Quantidade})"))</td>
+                    <td>@p.FormaPagamento</td>
+                    <td>R$ @p.Total.ToString("N2")</td>
+                    <td class="text-center">
+                        <a asp-action="Recibo" asp-route-id="@p.Id" target="_blank" class="btn btn-sm btn-info">Recibo</a>
+                        <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-warning">Editar</a>
+                        <a asp-action="Copiar" asp-route-id="@p.Id" class="btn btn-primary btn-sm">
+                        Copiar Pedido
+                    </a>
+                        <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-danger">Excluir</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@if (ViewBag.TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(ViewBag.Page == i ? "active" : "")">
+                    <a class="page-link"
+                       href="@Url.Action("Index", new {
+                           page = i,
+                           clienteId = clienteId,
+                           formaPagamento = formaPagamento,
+                           dataInicio = dataInicio?.ToString("yyyy-MM-dd"),
+                           dataFim = dataFim?.ToString("yyyy-MM-dd"),
+                           sort = ViewBag.Sort,
+                           dir = ViewBag.Dir
+                       })">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

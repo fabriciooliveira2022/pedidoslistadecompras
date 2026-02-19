@@ -1,0 +1,65 @@
+﻿@model IEnumerable<PedidosOnline02.Models.Produto>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input name="busca" value="@ViewBag.Busca" class="form-control" placeholder="Buscar produto..." />
+        <button type="submit" class="btn btn-primary w-100">
+            🔍 Filtrar
+        </button>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Produtos</h2>
+
+    <div>
+        <a asp-action="Create" class="btn btn-success">
+            ➕ Novo Produto
+        </a>
+
+        <a asp-action="Importar" class="btn btn-primary ms-2">
+            📥 Importar CSV
+        </a>
+    </div>
+</div>
+
+<div class="mb-2 text-muted">
+    <strong>@Model.Count()</strong> produtos cadastrados.
+</div>
+
+
+<table class="table table-striped">
+    <thead class="table-dark">
+    <tr>
+        <th>
+                <a class="text-white text-decoration-none"
+            <a href="?sort=nome&dir=@(ViewBag.Dir == "asc" ? "desc" : "asc")&busca=@ViewBag.Busca">
+                Nome
+            </a>
+        </th>
+        <th>
+                <a class="text-white text-decoration-none"
+            <a href="?sort=preco&dir=@(ViewBag.Dir == "asc" ? "desc" : "asc")&busca=@ViewBag.Busca">
+                Preço
+            </a>
+        </th>
+        <th>Ações</th>
+    </tr>
+    </thead>
+
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Nome</td>
+            <td>R$ @p.Preco</td>
+            <td>
+                <a class="btn btn-sm btn-warning" href="/Produtos/Edit/@p.Id">Editar</a>
+                <a class="btn btn-sm btn-danger" href="/Produtos/Delete/@p.Id">Excluir</a>
+            </td>
+        </tr>
+    }
+</table>

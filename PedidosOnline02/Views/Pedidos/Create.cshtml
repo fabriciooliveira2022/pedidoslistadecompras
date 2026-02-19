@@ -1,0 +1,155 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Novo Pedido</h2>
+
+<form method="post" id="pedidoForm">
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <label class="form-label">Cliente</label>
+            <select name="ClienteId" class="form-select" required>
+                @foreach (var c in ViewBag.Clientes)
+                {
+                    <option value="@c.Id">@c.Nome</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Forma de Pagamento</label>
+            <select name="FormaPagamento" class="form-select" required>
+                <option value="">Selecione</option>
+                @foreach (var f in ViewBag.FormasPagamento)
+                {
+                    <option value="@f">@f</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <h4>Itens do Pedido</h4>
+
+    <table class="table table-bordered align-middle" id="itensTable">
+        <thead class="table-light">
+            <tr>
+                <th>Produto</th>
+                <th style="width:120px">Qtd</th>
+                <th style="width:120px">Preço</th>
+                <th style="width:120px">Total</th>
+                <th style="width:80px"></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <button type="button" class="btn btn-outline-primary mb-3" onclick="addItem()">
+        ➕ Adicionar Item
+    </button>
+
+    <h4>Total: R$ <span id="totalPedido">0,00</span></h4>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">
+            💾 Salvar Pedido
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            ⬅️ Voltar
+        </a>
+    </div>
+
+</form>
+
+@section Scripts {
+    <script>
+        const produtos = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Produtos));
+
+        function addItem() {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>
+                    <input type="text"
+                           class="form-control mb-1"
+                           placeholder="Buscar produto..."
+                           onkeyup="filtrarProdutos(this)">
+
+                    <select name="ProdutoId[]" class="form-select" onchange="recalc()">
+                        ${produtos.map(p => `
+                            <option value="${p.Id}" data-preco="${p.Preco}">
+                                ${p.Nome}
+                            </option>
+                        `).join("")}
+                    </select>
+                </td>
+                <td>
+                    <input type="number"
+                           name="Quantidade[]"
+                           value="1"
+                           min="1"
+                           class="form-control"
+                           onchange="recalc()">
+                </td>
+                <td class="preco text-end">0,00</td>
+                <td class="subtotal text-end">0,00</td>
+                <td class="text-center">
+                    <button type="button"
+                            class="btn btn-sm btn-danger"
+                            onclick="removeItem(this)">
+                        ✖
+                    </button>
+                </td>
+            `;
+
+            document.querySelector("#itensTable tbody").appendChild(row);
+            recalc();
+        }
+
+        function removeItem(btn) {
+            btn.closest("tr").remove();
+            recalc();
+        }
+
+        function filtrarProdutos(input) {
+            const termo = input.value.toLowerCase();
+            const select = input.nextElementSibling;
+
+            select.innerHTML = produtos
+                .filter(p => p.Nome.toLowerCase().includes(termo))
+                .map(p => `
+                    <option value="${p.Id}" data-preco="${p.Preco}">
+                        ${p.Nome}
+                    </option>
+                `).join("");
+
+            recalc();
+        }
+
+        function recalc() {
+            let total = 0;
+
+            document.querySelectorAll("#itensTable tbody tr").forEach(row => {
+                const select = row.querySelector("select");
+                if (!select || select.selectedOptions.length === 0) return;
+
+                const preco = parseFloat(select.selectedOptions[0].dataset.preco) || 0;
+                const qtd = parseInt(row.querySelector("input[type='number']").value) || 0;
+
+                const subtotal = preco * qtd;
+
+                row.querySelector(".preco").innerText =
+                    preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+
+                row.querySelector(".subtotal").innerText =
+                    subtotal.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+
+                total += subtotal;
+            });
+
+            document.getElementById("totalPedido").innerText =
+                total.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+        }
+    </script>
+}

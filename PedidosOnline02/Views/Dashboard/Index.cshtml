@@ -1,0 +1,210 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<h2 class="mb-4">📊 Dashboard</h2>
+
+<form method="get" class="mb-4">
+    <label class="form-label">Filtrar por mês</label>
+    <div class="d-flex gap-2" style="max-width:260px;">
+        <input type="month" name="mes" value="@ViewBag.MesSelecionado" class="form-control" />
+        <button type="submit" class="btn btn-primary w-100">
+            🔍 Filtrar
+        </button>
+    </div>
+</form>
+
+<h5 class="mb-3 text-secondary">📊 Totais Gerais</h5>
+
+<div class="row text-center mb-4">
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow p-3">
+            <h6>Compras (Total)</h6>
+            <h2>@ViewBag.TotalPedidosGeral</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow p-3">
+            <h6>📦 Produtos</h6>
+            <h2>@ViewBag.TotalProdutosGeral</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow p-3">
+            <h6>👥 Clientes</h6>
+            <h2>@ViewBag.TotalClientesGeral</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow p-3">
+            <h6>💰 Faturamento Total</h6>
+            <h3 class="text-primary">
+                R$ @ViewBag.FaturamentoTotal.ToString("N2")
+            </h3>
+        </div>
+    </div>
+
+</div>
+
+<h5 class="mb-3 text-secondary">📆 Totais do Mês</h5>
+
+<div class="row text-center mb-4">
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow p-3 border-primary">
+            <h6>Compras no Mês</h6>
+            <h2>@ViewBag.TotalPedidosMes</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card shadow p-3 border-success">
+            <h6>Faturamento no Mês</h6>
+            <h3 class="text-success">
+                R$ @ViewBag.FaturamentoMes.ToString("N2")
+            </h3>
+        </div>
+    </div>
+
+</div>
+
+<h5 class="mb-3 text-secondary">🏆 Destaques do Mês</h5>
+
+<div class="row mb-4">
+
+    <div class="col-md-8">
+        <h6>🏆 Top 3 Clientes</h6>
+
+        @{
+            var top3Clientes = ViewBag.Top3ClientesMes as IEnumerable<dynamic>;
+            if (top3Clientes != null)
+            {
+                int index = 0;
+                foreach (var cliente in top3Clientes)
+                {
+                    var medalha = index switch
+                    {
+                        0 => "🥇",
+                        1 => "🥈",
+                        2 => "🥉",
+                        _ => ""
+                    };
+        <div class="card shadow p-2 mb-2 d-flex justify-content-between align-items-center">
+            <div>
+                <strong>@medalha @cliente.Nome</strong><br />
+                @cliente.Compras compras —
+                <span class="text-success">R$ @cliente.Valor.ToString("N2")</span>
+            </div>
+        </div>
+                    index++;
+                }
+            }
+        }
+    </div>
+
+    <div class="col-md-4">
+        <h6>💸 Compra Mais Barata</h6>
+
+        @if (ViewBag.CompraMaisBarataMes != null)
+        {
+            <div class="card shadow p-3">
+                <h3 class="text-success">
+                    R$ @ViewBag.CompraMaisBarataMes.Valor.ToString("N2")
+                </h3>
+                <small class="text-primary">
+                    @ViewBag.CompraMaisBarataMes.Data.ToString("dd/MM/yyyy")
+                </small>
+            </div>
+        }
+    </div>
+
+</div>
+
+<div class="row mt-4">
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow p-3">
+            <h5>📦 Produtos Mais Vendidos</h5>
+            <canvas id="chartProdutos"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow p-3" style="max-width:300px; margin:auto;">
+            <h5>💳 Formas de Pagamento</h5>
+            <canvas id="chartPagamento"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const produtos = @Html.Raw(
+                                                System.Text.Json.JsonSerializer.Serialize(ViewBag.ProdutosMaisVendidosMes)
+                                );
+
+        if (produtos?.length) {
+            new Chart(document.getElementById("chartProdutos"), {
+                type: "bar",
+                data: {
+                    labels: produtos.map(p => p.Nome),
+                    datasets: [{
+                        label: "Quantidade",
+                        data: produtos.map(p => p.Quantidade),
+                        backgroundColor: "rgba(54, 162, 235, 0.7)"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        const pagamentos = @Html.Raw(
+                                                System.Text.Json.JsonSerializer.Serialize(ViewBag.FormasPagamentoMes)
+                                );
+
+        if (pagamentos?.length) {
+            new Chart(document.getElementById("chartPagamento"), {
+                type: "pie",
+                data: {
+                    labels: pagamentos.map(p => p.Forma),
+                    datasets: [{
+                        data: pagamentos.map(p => p.Total),
+                        backgroundColor: [
+                            "#36A2EB",
+                            "#FF6384",
+                            "#FFCE56",
+                            "#4BC0C0",
+                            "#9966FF",
+                            "#FF9F40"
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: "bottom" }
+                    }
+                }
+            });
+        }
+
+    });
+</script>

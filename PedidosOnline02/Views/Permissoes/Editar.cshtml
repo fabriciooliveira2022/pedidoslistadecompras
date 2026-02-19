@@ -1,0 +1,27 @@
+﻿@model List<PedidosOnline02.Models.Permissao>
+
+<form method="post" asp-action="Salvar">
+<table class="table">
+    <tr>
+        <th>Tela</th>
+        <th>Ver</th>
+        <th>Inserir</th>
+        <th>Editar</th>
+        <th>Excluir</th>
+    </tr>
+
+@for(int i = 0; i < Model.Count; i++)
+{
+<tr>
+    <td>@Model[i].Tela</td>
+    <td><input asp-for="@Model[i].PodeVisualizar" /></td>
+    <td><input asp-for="@Model[i].PodeInserir" /></td>
+    <td><input asp-for="@Model[i].PodeEditar" /></td>
+    <td><input asp-for="@Model[i].PodeExcluir" /></td>
+    <input type="hidden" asp-for="@Model[i].Id" />
+</tr>
+}
+</table>
+
+<button class="btn btn-success">Salvar</button>
+</form>

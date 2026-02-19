@@ -1,0 +1,66 @@
+﻿@{
+    ViewData["Title"] = "Alterar Minha Senha";
+}
+
+<h3 class="mb-3">🔑 Alterar Minha Senha</h3>
+
+<form asp-controller="Usuarios"
+      asp-action="MinhaSenha"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <!-- NOVA SENHA -->
+    <div class="mb-3 position-relative">
+        <div class="input-group">
+            <input id="novaSenha"
+                   name="novaSenha"
+                   type="password"
+                   class="form-control"
+                   placeholder="Nova Senha"
+                   required />
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="toggleSenha('novaSenha', this)">
+                👁️
+            </button>
+        </div>
+    </div>
+
+    <!-- CONFIRMAR SENHA -->
+    <div class="mb-3 position-relative">
+        <div class="input-group">
+            <input id="confirmarSenha"
+                   name="confirmarSenha"
+                   type="password"
+                   class="form-control"
+                   placeholder="Confirmar Nova Senha"
+                   required />
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="toggleSenha('confirmarSenha', this)">
+                👁️
+            </button>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-warning">
+        🔁 Alterar Senha
+    </button>
+</form>
+
+<script>
+    function toggleSenha(id, botao) {
+        var input = document.getElementById(id);
+
+        if (input.type === "password") {
+            input.type = "text";
+            botao.textContent = "🚫";
+        } else {
+            input.type = "password";
+            botao.textContent = "👁️";
+        }
+    }
+</script>

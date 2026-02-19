@@ -1,0 +1,137 @@
+﻿@model IEnumerable<PedidosOnline02.Models.Pedido>
+@{
+    ViewData["Title"] = "Relatório Resumido de Pedidos";
+
+    var clientes = ViewBag.Clientes as List<PedidosOnline02.Models.Cliente> ?? new();
+    var formasPagamento = ViewBag.FormasPagamento as List<string> ?? new();
+    int? clienteId = ViewBag.ClienteId;
+    string formaPagamento = ViewBag.FormaPagamento as string;
+    DateTime? dataInicio = ViewBag.DataInicio;
+    DateTime? dataFim = ViewBag.DataFim;
+    bool hoje = ViewBag.Hoje ?? false;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Relatório Resumido de Pedidos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            margin: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .periodo {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 6px;
+        }
+
+        th {
+            background-color: #f0f0f0;
+        }
+
+        .total {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        @@media print {
+            @@page {
+                size: A4;
+                margin: 15mm;
+            }
+
+            button, a {
+                display: none !important;
+            }
+        }
+
+        .filtros {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Relatório Resumido de Pedidos</h2>
+
+    <div class="login-logo" style="text-align:center; margin-bottom:20px;">
+        <img src="~/images/logo.png" alt="Logo do Sistema" style="max-width:60px;" />
+    </div>
+
+    <div class="periodo">
+        @ViewBag.Periodo
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Cliente</th>
+                <th>Produtos</th>
+                <th>Pagamento</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center;">
+                        Nenhum pedido encontrado
+                    </td>
+                </tr>
+            }
+            else
+            {
+                foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Data.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                        <td>@p.Cliente?.Nome</td>
+                        <td>
+                            @string.Join(", ", p.Itens.Select(i => $"{i.Produto.Nome} (x{i.Quantidade})"))
+                        </td>
+                        <td>@p.FormaPagamento</td>
+                        <td>R$ @p.Total.ToString("N2")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <div class="mb-2 text-muted">
+        <strong>@Model.Count()</strong> pedidos cadastrados.
+    </div>
+
+    <div class="total">
+        Total Geral: R$ @ViewBag.TotalGeral.ToString("N2")
+    </div>
+
+    <script>
+        window.print();
+    </script>
+
+</body>
+</html>

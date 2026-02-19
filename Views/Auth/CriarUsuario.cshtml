@@ -1,0 +1,52 @@
+@{
+    ViewData["Title"] = "Criar Usuário";
+}
+
+<h2>Criar Usuário</h2>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success">@TempData["Sucesso"]</div>
+}
+
+<form asp-controller="Auth" asp-action="CriarUsuario" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label for="nome" class="form-label">Nome</label>
+        <input type="text" class="form-control" id="nome" name="nome" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="email" class="form-label">E-mail</label>
+        <input type="email" class="form-control" id="email" name="email" required />
+    </div>
+
+    <div class="mb-3">
+        <label for="senha" class="form-label">Senha</label>
+        <input type="password" class="form-control" id="senha" name="senha" required />
+    </div>
+
+    @* Mostrar checkbox de atribuirAdmin apenas se usuário atual for Admin *@
+    @if (User?.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+    {
+        <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" id="atribuirAdmin" name="atribuirAdmin" />
+            <label class="form-check-label" for="atribuirAdmin">Atribuir como administrador</label>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">Criar</button>
+    <a class="btn btn-link" href="@Url.Action("Login", "Auth")">Voltar ao Login</a>
+</form>
+
+@* mostrar erros de validação *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger mt-3">
+        @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@err.ErrorMessage</div>
+        }
+    </div>
+}

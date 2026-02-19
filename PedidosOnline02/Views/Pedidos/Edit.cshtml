@@ -1,0 +1,194 @@
+﻿@model PedidosOnline02.Models.Pedido
+
+@{
+    ViewData["Title"] = "Editar Pedido";
+    var itens = Model.Itens;
+}
+
+<h2>✏️ Editar Pedido - <strong>#@Model.Id</strong></h2>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <!-- CLIENTE -->
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+        <select asp-for="ClienteId" class="form-select" required>
+            <option value="">-- Selecione --</option>
+            @foreach (var c in ViewBag.Clientes)
+            {
+                <option value="@c.Id" selected="@(c.Id == Model.ClienteId)">
+                    @c.Nome
+                </option>
+            }
+        </select>
+    </div>
+
+    <!-- FORMA DE PAGAMENTO -->
+    <div class="mb-3">
+        <label class="form-label">Forma de Pagamento</label>
+        <select asp-for="FormaPagamento" class="form-select" required>
+            <option value="">-- Selecione --</option>
+            @foreach (string f in ViewBag.FormasPagamento)
+            {
+                <option value="@f" selected="@(f == Model.FormaPagamento)">
+                    @f
+                </option>
+            }
+        </select>
+    </div>
+
+    <hr />
+
+    <h4>🛒 Itens do Pedido</h4>
+
+    <table class="table table-bordered align-middle" id="tabelaItens">
+        <thead class="table-light">
+            <tr>
+                <th>Produto</th>
+                <th width="120">Qtd</th>
+                <th width="150">Preço Unit.</th>
+                <th width="150">Total</th>
+                <th width="80"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < itens.Count; i++)
+            {
+                <tr>
+                    <td>
+                        <select name="Itens[@i].ProdutoId" class="form-select produto">
+                            <option value="">-- Selecione --</option>
+                            @foreach (var p in ViewBag.Produtos)
+                            {
+                                <option value="@p.Id"
+                                        data-preco="@p.Preco"
+                                        selected="@(p.Id == itens[i].ProdutoId)">
+                                    @p.Nome
+                                </option>
+                            }
+                        </select>
+                    </td>
+
+                    <td>
+                        <input type="number"
+                               name="Itens[@i].Quantidade"
+                               value="@itens[i].Quantidade"
+                               min="1"
+                               class="form-control quantidade" />
+                    </td>
+
+                    <td class="preco text-end"></td>
+                    <td class="total text-end"></td>
+
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm remover">❌</button>
+                    </td>
+
+                    <input type="hidden" name="Itens[@i].Id" value="@itens[i].Id" />
+                    <input type="hidden" name="Itens[@i].PrecoUnitario" value="@itens[i].PrecoUnitario" />
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-success mb-3" id="btnAdicionar">
+        ➕ Adicionar Produto
+    </button>
+
+    <div class="text-end mt-3">
+        <h4>Total do Pedido: <strong id="totalPedido">R$ 0,00</strong></h4>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">💾 Salvar</button>
+        <a asp-action="Index" class="btn btn-secondary">⬅️ Voltar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        let index = @itens.Count;
+
+        function atualizarTotais() {
+            let totalPedido = 0;
+
+            document.querySelectorAll("#tabelaItens tbody tr").forEach(tr => {
+                const qtdInput = tr.querySelector(".quantidade");
+                const select = tr.querySelector(".produto");
+                const hiddenPreco = tr.querySelector('input[name$=".PrecoUnitario"]');
+
+                if (!select || !select.value || !qtdInput) return;
+
+                const qtd = parseInt(qtdInput.value) || 0;
+                const preco = parseFloat(select.selectedOptions[0].dataset.preco.replace(",", ".")) || 0;
+                const total = qtd * preco;
+
+                tr.querySelector(".preco").innerText = preco.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+                tr.querySelector(".total").innerText = total.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+
+                if (hiddenPreco)
+                    hiddenPreco.value = preco;
+
+                totalPedido += total;
+            });
+
+            document.getElementById("totalPedido").innerText = totalPedido.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+        }
+
+        // Adicionar novo item
+        document.getElementById("btnAdicionar").addEventListener("click", () => {
+            const tbody = document.querySelector("#tabelaItens tbody");
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>
+                    <select name="Itens[${index}].ProdutoId" class="form-select produto">
+                        <option value="">-- Selecione --</option>
+                        @foreach (var p in ViewBag.Produtos)
+                        {
+                                <option value="@p.Id" data-preco="@p.Preco">@p.Nome</option>
+                        }
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="Itens[${index}].Quantidade" value="1" min="1" class="form-control quantidade" />
+                </td>
+                <td class="preco text-end"></td>
+                <td class="total text-end"></td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-danger btn-sm remover">❌</button>
+                </td>
+                <input type="hidden" name="Itens[${index}].Id" value="0" />
+                <input type="hidden" name="Itens[${index}].PrecoUnitario" value="0" />
+            `;
+            tbody.appendChild(tr);
+            index++;
+            atualizarTotais();
+        });
+
+        // Remover item
+        document.addEventListener("click", e => {
+            if (e.target.classList.contains("remover")) {
+                e.target.closest("tr").remove();
+                atualizarTotais();
+            }
+        });
+
+        // Atualizar totais quando alterar produto ou quantidade
+        document.addEventListener("change", atualizarTotais);
+        document.addEventListener("input", atualizarTotais);
+        window.addEventListener("load", atualizarTotais);
+
+        // Reindexar itens antes do submit
+        document.querySelector("form").addEventListener("submit", () => {
+            document.querySelectorAll("#tabelaItens tbody tr").forEach((tr, i) => {
+                tr.querySelectorAll("select, input").forEach(el => {
+                    if (el.name)
+                        el.name = el.name.replace(/Itens\[\d+\]/, `Itens[${i}]`);
+                });
+            });
+        });
+    </script>
+}

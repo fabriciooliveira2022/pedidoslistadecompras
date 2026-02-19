@@ -1,0 +1,66 @@
+﻿@model List<PedidosOnline02.Models.Permissao>
+
+@{
+    ViewData["Title"] = "Permissões";
+    var usuario = ViewBag.Usuario as PedidosOnline02.Models.Usuario;
+}
+
+<h2>🔐 Permissões - @usuario?.Nome</h2>
+
+<form asp-action="Permissoes" method="post">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tela</th>
+                <th class="text-center">Visualizar</th>
+                <th class="text-center">Inserir</th>
+                <th class="text-center">Editar</th>
+                <th class="text-center">Excluir</th>
+                <th class="text-center">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model[i].Tela
+                        <input type="hidden" asp-for="@Model[i].Id" />
+                        <input type="hidden" asp-for="@Model[i].UsuarioId" />
+                        <input type="hidden" asp-for="@Model[i].Tela" />
+                    </td>
+
+                    <td class="text-center">
+                        <input asp-for="@Model[i].PodeVisualizar" class="form-check-input" />
+                    </td>
+
+                    <td class="text-center">
+                        <input asp-for="@Model[i].PodeInserir" class="form-check-input" />
+                    </td>
+
+                    <td class="text-center">
+                        <input asp-for="@Model[i].PodeEditar" class="form-check-input" />
+                    </td>
+
+                    <td class="text-center">
+                        <input asp-for="@Model[i].PodeExcluir" class="form-check-input" />
+                    </td>
+
+                    <td class="text-center">
+                        @if (Model[i].PodeVisualizar)
+                        {
+                            <span class="badge bg-success">Ativo</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inativo</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button class="btn btn-success">💾 Salvar Permissões</button>
+    <a asp-action="Index" class="btn btn-secondary">↩ Voltar</a>
+</form>

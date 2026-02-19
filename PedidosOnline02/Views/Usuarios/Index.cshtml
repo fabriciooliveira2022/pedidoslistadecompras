@@ -1,0 +1,108 @@
+﻿@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Sucesso"]
+    </div>
+}
+
+<h3>👥 Usuários</h3>
+
+<button type="button" class="btn btn-success mb-2"
+        onclick="window.location.href='/Auth/CriarUsuario'">
+    Novo Usuário
+</button>
+
+@{
+    var request = Context.Request;
+
+    string nomeFiltro = "";
+    string statusFiltro = "";
+
+    if (request.Query.TryGetValue("nome", out var nome))
+    {
+        nomeFiltro = nome.ToString();
+    }
+
+    if (request.Query.TryGetValue("status", out var status))
+    {
+        statusFiltro = status.ToString();
+    }
+}
+
+<!-- FILTROS -->
+<form method="get" class="row g-2 mb-3">
+
+    <div class="col-md-4">
+        <input type="text"
+               name="nome"
+               value="@nomeFiltro"
+               class="form-control"
+               placeholder="Buscar por nome" />
+    </div>
+
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">Todos</option>
+            <option value="Ativo" selected="@(statusFiltro == "Ativo")">Ativo</option>
+            <option value="Inativo" selected="@(statusFiltro == "Inativo")">Inativo</option>
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">
+            🔍 Filtrar
+        </button>
+    </div>
+
+</form>
+
+<div class="mb-2 text-muted">
+    <strong>@Model.Count</strong> usuários cadastrados.
+</div>
+
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Perfil</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Nome</td>
+                <td>@u.Email</td>
+                <td>@u.Perfil</td>
+                <td>
+                    @if (u.Ativo)
+                    {
+                        <span class="badge bg-success">Ativo</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Inativo</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@u.Id"
+                       class="btn btn-sm btn-warning">Editar</a>
+
+                    <a asp-action="Permissoes" asp-route-id="@u.Id"
+                       class="btn btn-sm btn-primary">Permissões</a>
+
+                    <a asp-action="MinhaSenha" asp-route-id="@u.Id"
+                       class="btn btn-sm btn-info">Senha</a>
+
+                    <a asp-action="Delete" asp-route-id="@u.Id"
+                       class="btn btn-sm btn-danger">
+                        Excluir
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

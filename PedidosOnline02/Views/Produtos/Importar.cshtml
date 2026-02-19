@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Importar Produtos";
+}
+
+<h2>Importar Produtos via CSV</h2>
+<hr />
+
+@if (TempData["Erro"] != null)
+{
+    <div class="alert alert-danger">@TempData["Erro"]</div>
+}
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="alert alert-success">@TempData["Sucesso"]</div>
+}
+
+<div class="card">
+    <div class="card-body">
+
+        <form asp-action="Importar"
+              method="post"
+              enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Arquivo CSV (separado por ;)
+                </label>
+                <input type="file"
+                       name="arquivo"
+                       class="form-control"
+                       accept=".csv"
+                       required />
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Formato esperado:</strong><br />
+                nome;preco<br />
+                <small>Exemplo: Coca-Cola;7.50</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                🚀 Importar
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary ms-2">
+                ⬅ Voltar
+            </a>
+        </form>
+
+    </div>
+</div>

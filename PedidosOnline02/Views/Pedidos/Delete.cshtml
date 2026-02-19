@@ -1,0 +1,46 @@
+﻿@model PedidosOnline02.Models.Pedido
+
+@{
+    ViewData["Title"] = "Excluir Pedido";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="text-danger">🗑️ Excluir Pedido</h2>
+
+<div class="alert alert-danger">
+    ⚠️ Tem certeza que deseja excluir este pedido?
+    <br />
+    <strong>Esta ação removerá também todos os itens do pedido.</strong>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Pedido</dt>
+    <dd class="col-sm-9">#@Model.Id</dd>
+
+    <dt class="col-sm-3">Cliente</dt>
+    <dd class="col-sm-9">@Model.Cliente?.Nome</dd>
+
+    <dt class="col-sm-3">Pedido</dt>
+    <dd class="col-sm-9">@Model.Itens?.Select(i => $"{i.Produto.Nome} (x{i.Quantidade})"))</dd>
+
+    <dt class="col-sm-3">Data</dt>
+    <dd class="col-sm-9">@@Model.DataPedido.ToString("dd/MM/yyyy")</dd>
+
+    <dt class="col-sm-3">Total</dt>
+    <dd class="col-sm-9">
+        R$ @@Model.ValorTotal.ToString("N2")
+    </dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        🗑️ Excluir Pedido
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancelar
+    </a>
+</form>

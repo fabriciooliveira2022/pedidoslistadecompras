@@ -1,0 +1,302 @@
+﻿@using System.Globalization
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Dashboard de Clientes";
+
+    var porSexo = ViewBag.PorSexo as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var faixaEtaria = ViewBag.FaixaEtaria as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var porEstado = ViewBag.PorEstado as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var porCidade = ViewBag.PorCidade as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var aniversariantes = ViewBag.Aniversariantes as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>();
+    var cultura = CultureInfo.GetCultureInfo("pt-BR"); // <-- Adicionado para corrigir CS0103
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<h2 class="mb-4">📊 Dashboard de Clientes</h2>
+
+<!-- 🎂 Filtro por mês -->
+<form method="get" class="mb-4">
+    <label class="form-label fw-bold">Aniversariantes do mês</label>
+
+    <select name="mes" class="form-select w-auto d-inline">
+        <option value="">Todos</option>
+        @for (int i = 1; i <= 12; i++)
+        {
+            <option value="@i" selected="@(ViewBag.MesSelecionado == i)">
+                @CultureInfo.GetCultureInfo("pt-BR").DateTimeFormat.GetMonthName(i)
+            </option>
+        }
+    </select>
+
+    <button class="btn btn-primary ms-2">Filtrar</button>
+</form>
+
+<!-- 🔢 Total -->
+<div class="alert alert-info">
+    👥 Total de Clientes: <strong>@ViewBag.TotalClientes</strong>
+</div>
+
+<!-- 📊 GRÁFICOS -->
+<div class="row">
+    <div class="card shadow p-3" style="max-width:300px; margin:auto;">
+        <div class="card shadow p-3">
+            <h5>👤 Clientes por Sexo</h5>
+            <canvas id="sexoChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow p-3">
+            <h5>🎯 Faixa Etária</h5>
+            <canvas id="idadeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow p-3">
+            <h5>🗺️ Clientes por Estado</h5>
+            <canvas id="estadoChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow p-3">
+            <h5>🏙️ Top Cidades</h5>
+            <canvas id="cidadeChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<hr class="my-5" />
+
+<!-- ------------------- ANIVERSARIANTES ------------------- -->
+
+<hr />
+
+<h2 class="text-center">Clientes / Aniversariantes</h2>
+
+<form method="get" asp-action="Index">
+    <label>Selecione o mês:</label>
+
+    <select name="mes" onchange="this.form.submit()">
+        <option value="">Todos</option>
+
+        @for (int i = 1; i <= 12; i++)
+        {
+            string mesNome = cultura.DateTimeFormat.GetMonthName(i);
+
+            if (ViewBag.MesSelecionado != null && (int)ViewBag.MesSelecionado == i)
+            {
+                <option value="@i" selected>@mesNome</option>
+            }
+            else
+            {
+                <option value="@i">@mesNome</option>
+            }
+        }
+    </select>
+</form>
+
+<br />
+
+<div class="mb-3">
+    <a class="btn btn-success"
+       asp-action="ExportarAniversariantesCsv"
+       asp-route-mes="@ViewBag.MesSelecionado">
+        ⬇️ Exportar CSV
+    </a>
+
+    <button class="btn btn-primary" onclick="window.print()">
+        🖨️ Imprimir Lista
+    </button>
+</div>
+
+<!-- TÍTULO QUE APARECE APENAS NA IMPRESSÃO -->
+<h2 class="print-title" style="display:none">Clientes / Aniversariantes</h2>
+
+<!-- 📋 TABELA -->
+<div id="print-area">
+
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Nome</th>
+                <th>Data de Nascimento</th>
+                <th>Cidade</th>
+                <th>Estado</th>
+                <th>Idade</th>
+                <th>Telefone</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!aniversariantes.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">
+                        Nenhum aniversariante encontrado.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var c in aniversariantes)
+                {
+                    <tr>
+                        <td>@c.Nome</td>
+                        <td>@c.DataNascimento.ToString("dd/MM/yyyy")</td>
+                        <td>@c.Cidade</td>
+                        <td>@c.Estado</td>
+                        <td>@c.Idade anos</td>
+                        <td>@c.Telefone</td>
+                        <td>@c.Email</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- 📈 CHARTS -->
+<script>
+    // =========================
+    // 👤 Clientes por Sexo
+    // =========================
+    new Chart(document.getElementById('sexoChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Masculino', 'Feminino'],
+            datasets: [{
+                data: [
+                    @(porSexo.FirstOrDefault(x => x.Sexo == "Masculino")?.Total ?? 0),
+                    @(porSexo.FirstOrDefault(x => x.Sexo == "Feminino")?.Total ?? 0)
+                ],
+                backgroundColor: [
+                    '#36A2EB',
+                    '#FF6384'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'top' }
+            }
+        }
+    });
+
+    // =========================
+    // 🎂 Clientes por Idade
+    // =========================
+    new Chart(document.getElementById('idadeChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(JsonSerializer.Serialize(faixaEtaria.Select(x => x.Faixa))),
+            datasets: [{
+                label: 'Clientes',
+                data: @Html.Raw(JsonSerializer.Serialize(faixaEtaria.Select(x => x.Total))),
+                backgroundColor: '#36A2EB'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // =========================
+    // 🗺️ Clientes por Estado
+    // =========================
+    new Chart(document.getElementById('estadoChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(JsonSerializer.Serialize(porEstado.Select(x => x.Estado))),
+            datasets: [{
+                label: 'Clientes',
+                data: @Html.Raw(JsonSerializer.Serialize(porEstado.Select(x => x.Total))),
+                backgroundColor: '#4BC0C0'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // =========================
+    // 🏙️ Clientes por Cidade
+    // =========================
+    new Chart(document.getElementById('cidadeChart'), {
+        type: 'bar',
+        data: {
+            labels: @Html.Raw(JsonSerializer.Serialize(porCidade.Select(x => x.Cidade))),
+            datasets: [{
+                label: 'Clientes',
+                data: @Html.Raw(JsonSerializer.Serialize(porCidade.Select(x => x.Total))),
+                backgroundColor: '#C2910A'
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    /* ---------------------------------------------------------
+               IMPRESSÃO — SOMENTE A TABELA DE ANIVERSARIANTES
+            --------------------------------------------------------- */
+    @@media print {
+        /* Esconder elementos que não devem ser impressos */
+        canvas,
+        form,
+        select,
+        button,
+        a.btn,
+        hr,
+        .row.text-center,
+        h2:not(.print-title) {
+            display: none !important;
+        }
+        /* Exibir apenas área da tabela */
+        #print-area {
+            display: block !important;
+        }
+        /* Título especial somente para impressão */
+        .print-title {
+            display: block !important;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        /* Ajustes da tabela para impressão */
+        #print-area table {
+            width: 100%;
+            border-collapse: collapse !important;
+            font-size: 14px;
+        }
+
+        #print-area th,
+        #print-area td {
+            border: 1px solid #000 !important;
+            padding: 6px !important;
+        }
+    }
+</style>

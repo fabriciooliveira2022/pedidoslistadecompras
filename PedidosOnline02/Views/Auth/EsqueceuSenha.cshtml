@@ -1,0 +1,29 @@
+﻿<h3>🔑 Recuperar Senha</h3>
+
+<form method="post">
+    <div class="mb-2">
+        <label>Email</label>
+        <input name="email" class="form-control" required />
+    </div>
+
+    <button class="btn btn-success">Alterar Senha</button>
+</form>
+
+@if (ViewBag.Msg != null)
+{
+    <div class="alert alert-info mt-2">@ViewBag.Msg</div>
+}
+
+<script>
+    function toggleSenha(id, botao) {
+        var input = document.getElementById(id);
+
+        if (input.type === "password") {
+            input.type = "text";
+            botao.textContent = "🚫";
+        } else {
+            input.type = "password";
+            botao.textContent = "👁️";
+        }
+    }
+</script>
